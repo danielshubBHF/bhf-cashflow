@@ -24,7 +24,9 @@ def test_defaults_probability_and_start():
     assert pp.default_start(enq(1, **{"Estimated Conversion": "> 12 months"}), TODAY) == "2027-07"
     assert pp.default_start(enq(1, **{"Estimated Order Date ": "2027-02-14"}), TODAY) == "2027-02"
     assert pp.default_start(enq(1), TODAY) is None                                   # no timing: not counted yet
-    assert pp.default_prob(enq(1, **{"Likelihood (0-5)": 4.0})) == 0.5
+    assert pp.default_prob(enq(1, **{"Likelihood (0-5)": 4.0})) == 0.25                # old column read on the 1-5 scale
+    assert pp.default_prob(enq(1, **{"Likelihood (0-5)": 1.0})) == 0.9
+    assert pp.default_prob(enq(1, **{"Likelihood (0-5)": 0.0})) == 0.25                # 0 = not set
     v = pp.view([enq(1)], [], TODAY, "FY27")
     assert v["rows"][0]["needs_start"] and v["this"] == 0 and v["no_start"] == 1 and v["no_start_value"] == 1000000
 
@@ -33,7 +35,7 @@ def test_likelihood_factors_match_the_bd_pipeline_and_ceo_dashboards():
     # 1 = 90%, 2 = 75%, 3 = 50%, 4 = 25%, 5 = 10% (BD Pipeline / AM KPI / CEO dashboards)
     got = [pp.default_prob(enq(1, Likelihood=f"{k} - x")) for k in "12345"]
     assert got == [0.9, 0.75, 0.5, 0.25, 0.1]
-    assert pp.OLD_PROB == {"5": 0.75, "4": 0.5, "3": 0.3, "2": 0.15, "1": 0.05, "0": 0.0}       # old 0-5 column unchanged
+    assert pp.OLD_PROB == pp.PROB                                                       # old column read on the same scale
     v = pp.view([enq(1, Likelihood="2 - Awaiting Approval", **{"Estimated Conversion": "0-3 months"})], [], TODAY, "FY27")
     assert v["rows"][0]["prob"] == 0.75 and v["this_w"] == 525000                       # 700,000 in FY27 x 75%
 

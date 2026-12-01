@@ -21,7 +21,9 @@ NAME, VALUE, DIVISION, STREAM = "Customer - Opportunity", "EstImated Value $AUD"
 LIKELIHOOD, OLD_LIKELIHOOD, CONVERSION, ORDER_DATE = "Likelihood", "Likelihood (0-5)", "Estimated Conversion", "Estimated Order Date "
 LEAD = "Responsible Lead"
 PROB = {"1": 0.9, "2": 0.75, "3": 0.5, "4": 0.25, "5": 0.1}       # as the BD Pipeline / AM KPI / CEO dashboards
-OLD_PROB = {"5": 0.75, "4": 0.5, "3": 0.3, "2": 0.15, "1": 0.05, "0": 0.0}   # Likelihood (0-5): 5 = most likely
+# Old "Likelihood (0-5)" column: the leads fill it on the new scale (1 = PO imminent .. 5 = unlikely; Chirag / Dan 1 Dec 2026),
+# so it uses the same factors; 0 or blank = not set (25%). Same rule as the BD Pipeline and AM KPI / CEO dashboards.
+OLD_PROB = dict(PROB)
 AHEAD = {"Converted": 1, "0-3 months": 2, "3-6 months": 5, "6-12 months": 9}
 SHUT = {"Won", "Lost", "Dead"}
 
