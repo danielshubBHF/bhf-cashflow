@@ -3,12 +3,17 @@
 (() => {
   const base = { w: 1366, h: 745 }, root = document.documentElement;
   function fit() {
-    const w = window.innerWidth, h = window.innerHeight;
+    const w = root.clientWidth, h = window.innerHeight;
     const z = w < 1100 ? 1 : Math.max(1, Math.min(w / base.w, h / base.h, 1.7));
-    root.style.setProperty("--z", z.toFixed(3));
-    const b = document.querySelector(".board");      // vh units are unreliable under zoom: size the board in px
-    if (b) { const on = w >= 1100 && h >= 600; b.style.height = on ? (h / z).toFixed(1) + "px" : ""; b.style.width = on && z > 1 ? (w / z).toFixed(1) + "px" : ""; }
-    root.classList.toggle("tight", w >= 1100 && h / z <= 800);
+    const b = document.querySelector(".board"), on = w >= 1100 && h >= 600 && z > 1.02;
+    root.classList.toggle("scaled", on);
+    if (b) {                                              // scale with a transform and size the board in px: same result in every browser
+      b.style.transformOrigin = "0 0";
+      b.style.transform = on ? `scale(${z.toFixed(4)})` : "";
+      b.style.width = on ? (w / z).toFixed(1) + "px" : "";
+      b.style.height = w >= 1100 && h >= 600 ? (h / (on ? z : 1)).toFixed(1) + "px" : "";
+    }
+    root.classList.toggle("tight", w >= 1100 && h / (on ? z : 1) <= 800);
     window.bhfChart && window.bhfChart.resize(); window.bhfBudChart && window.bhfBudChart.resize();
   }
   // Chart.js measures its box with getBoundingClientRect, which a CSS zoom inflates: give it the box's own size instead.

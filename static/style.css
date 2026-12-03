@@ -1015,7 +1015,8 @@ html.js .board.scroll{height:auto;min-height:100vh}
   html.tight .rs-docs{display:none}
   html.tight .ct-card .ct td:first-child small{display:none}
   /* big screens: dash.js zooms the board so the same one-page layout fills the window instead of leaving it tiny and empty */
-  html.js .board{zoom:var(--z,1);min-height:0}
+  html.js .board{min-height:0}
+  html.scaled,html.scaled body{overflow:hidden;height:100%}
 }
 .closeform select{font-size:11px;padding:0 2px;margin-right:2px}
 .labourform{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 4px;padding:8px 10px;background:var(--tile);border:1px solid var(--edge);border-radius:8px}
@@ -1029,3 +1030,10 @@ html.js .board.scroll{height:auto;min-height:100vh}
 .netproj b{font-size:1.15em} .netproj{background:#eaf6fa;border-radius:6px;padding:1px 8px}
 div.headline{margin:0;font-size:13.5px;color:var(--grey)}
 @media (min-width:1100px){div.headline{font-size:12px;line-height:1.3}}
+/* predicted-total card: calm, not alarming */
+.bud-line .pred span{color:var(--grey)} .bud-line .pred .pp{display:inline;font-size:inherit;color:var(--navy)}
+.pbar{display:flex;height:6px;border-radius:3px;background:#d3e6ee;overflow:hidden;margin:3px 0 2px} .pbar i{display:block;background:var(--navy)} .pbar i.r{background:var(--cyan)}
+.bud-line b.warm{color:var(--amber-d)}
+@media (min-width:1100px){.bud-line .pred .pp{font-family:inherit}}
+.bud-line>div[data-open]{cursor:pointer;transition:background .12s} .bud-line>div[data-open]:hover{background:#eef6fa} .bud-line>div[data-open]:focus-visible{outline:2px solid var(--cyan);outline-offset:-2px}
+.bud-line .neg{color:var(--amber-d)}

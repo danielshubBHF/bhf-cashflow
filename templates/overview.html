@@ -190,6 +190,53 @@
 {% endblock %}
 
 {% block drawers %}{% set t = pf.totals %}{% set p = t.position %}
+{% if bv %}
+{% call drawer('d-b-budget', 'Full-year budget', bv.fy ~ ' Systems sales · from NetSuite', size='mid') %}
+  {{ explain('The Systems sales budget for the financial year, entered in NetSuite month by month.', 'Full-year budget = sum of the 12 monthly Systems sales budgets (Jul–Jun)') }}
+  {{ basis('NetSuite budget for Systems sales (accounts 4071–4079). Months are in the table on this page.') }}
+{% endcall %}
+{% call drawer('d-b-pred', bv.fy ~ ' current predicted total (P&L)', 'what the year is on track to book', size='mid') %}
+  {{ explain('Where Systems sales will land for the year if the live projects recognise revenue as scheduled. Booked to date plus what is still to come by the P&L formulas.', 'Predicted total = booked to end of ' ~ (bv.rows|selectattr('closed')|list|last).month[:3] ~ ' + rest of the year by the P&L formula') }}
+  <table class="tbl"><tbody>
+    <tr><td>Booked on the P&amp;L to the end of the last closed month <small>NetSuite journals</small></td><td class="num">{{ bv.actual_closed|money }}</td></tr>
+    <tr><td>+ Rest of the year by the P&amp;L formula <small>live projects, this month to 30 June, capped at each project’s contract still to recognise</small></td><td class="num">{{ bv.predicted_rest|money }}</td></tr>
+    <tr class="tot"><td>Current predicted total</td><td>{{ bv.predicted|money }}</td></tr>
+    <tr><td>Full-year budget</td><td class="num">{{ bv.budget_year|money }}</td></tr>
+    <tr class="tot"><td>Difference to budget</td><td>{{ (bv.predicted - bv.budget_year)|signed }}</td></tr>
+  </tbody></table>
+  {{ basis('The current month is covered by the formula, so a part month is not added on top. Weighted pipeline is not included; it is shown on its own.') }}
+{% endcall %}
+{% call drawer('d-b-bclosed', 'Budget to date', 'budget for the months already closed', size='mid') %}
+  {{ explain('What the budget says we should have booked by the end of the last closed month.', 'Budget to date = sum of the monthly budgets for closed months (the current month is excluded)') }}
+  {{ basis('NetSuite Systems sales budget. Closed months are the months before the current one.') }}
+{% endcall %}
+{% call drawer('d-b-actual', 'Actual to date', 'revenue booked in closed months', size='mid') %}
+  {{ explain('Revenue actually recognised in the P&L for Systems sales in closed months, against the budget for the same months.', 'Actual = Systems sales recognised in NetSuite (accounts 4071–4079) for closed months') }}
+  <div class="bignum">{{ bv.actual_closed|money }}<span class="u">{{ bv.vs_closed|signed }} vs budget · {{ '%.0f'|format(bv.pct_closed * 100) }}% of budget to date</span></div>
+  {{ basis('Journals that release each project’s Unearned Income into Systems sales, plus invoices posted straight to Systems sales. Month-by-month figures are in the table on this page.') }}
+{% endcall %}
+{% call drawer('d-b-part', 'Part month so far', 'the current month, not finished', size='mid') %}
+  {{ explain('What has been booked so far this month. Month-end journals usually land at the end of the month, so this is normally low until then.', 'Part month = Systems sales booked so far this month vs that month’s budget') }}
+  {{ basis('Kept out of the % of budget, which compares closed months only.') }}
+{% endcall %}
+{% call drawer('d-b-rest', 'Rest of the year by the P&L formula', 'live projects, this month to 30 June', size='wide') %}
+  {{ explain('Each live project’s revenue is released over standard stages (30 / 20 / 20 / 20 / 10%) starting from its P&L start month. This is what the formula puts in the rest of the year.', 'Rest of year = formula revenue from this month to 30 June, capped at each project’s contract still to recognise') }}
+  <table class="tbl"><thead><tr><th>Project</th><th>Contract</th><th>Still to recognise</th><th>Rest of year (formula)</th></tr></thead><tbody>
+  {% for p in bv.projects %}<tr><td>{{ p.code }} {{ p.name }}</td><td class="num">{{ p.contract|money }}</td><td class="num">{{ p.remaining|money }}</td><td class="num">{{ p.scheduled_rest|money if p.scheduled_rest is defined else '—' }}</td></tr>{% endfor %}
+  </tbody></table>
+  {{ basis('Set each project’s P&L start month and stages on its P&L recognition tab.') }}
+{% endcall %}
+{% call drawer('d-b-win', 'Still to win this year', 'the gap to budget', size='mid') %}
+  {{ explain('How much more Systems revenue has to be won and recognised this year to reach budget, beyond what is already booked and in the live projects.', 'Still to win = full-year budget − current predicted total') }}
+  <div class="bignum">{{ bv.gap|money }}<span class="u">{{ bv.budget_year|money }} budget − {{ bv.predicted|money }} predicted</span></div>
+  {{ basis('Expected pipeline is shown separately: see the Pipeline card and tab.') }}
+{% endcall %}
+{% call drawer('d-b-pipe', 'Pipeline (weighted)', 'open Systems enquiries, × probability', size='mid') %}
+  {{ explain('Open Systems enquiries from the Enquiries sheet, run through the same P&L formula as live projects, then × the chance of winning.', 'Weighted pipeline = Σ (enquiry value × probability) landing in ' ~ bv.fy ~ ', by the P&L formula') }}
+  {% if pv %}<div class="bignum">{{ pv.this_w|money }}<span class="u">{{ pv.this|money }} if all won · {{ pv.count }} enquiries · <a href="#pipeline" data-close>open the Pipeline tab</a></span></div>{% endif %}
+  {{ basis('Probability comes from the Likelihood column (1 = PO imminent 90% … 5 = unlikely 10%) unless overridden on the Pipeline tab. An enquiry only counts once it has a start month.') }}
+{% endcall %}
+{% endif %}
 {% call drawer('d-o-in', 'Incoming — all live projects', 'received, invoiced and still to come, per project', size='wide') %}
   {{ explain('What customers have paid us, what is invoiced but not paid, what is still to invoice under contracts, and incoming forecast not yet on a customer PO.', 'Expected in = received + invoiced, not received + contract, not invoiced + forecast, not ordered') }}
   <table class="tbl"><thead><tr><th>Project</th><th>Contract</th><th>Invoiced</th>{{ stage_heads(True) }}</tr></thead><tbody>

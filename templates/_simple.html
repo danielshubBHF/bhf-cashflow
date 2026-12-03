@@ -89,20 +89,22 @@
   {% set last = (bv.rows|selectattr('closed')|list|last) %}
   {% set upto = 'to end of ' ~ (last.month[:3] if last else '—') %}
   <div class="bud-line">
-    <div><small>Full-year budget</small><b>{{ bv.budget_year|money }}</b></div>
-    <div class="pred"><small>{{ bv.fy }} current predicted total (P&amp;L)</small><b>{{ bv.predicted|money }}</b>
-      <span class="{{ 'neg' if bv.predicted < bv.budget_year else 'pos' }}">{{ (bv.predicted - bv.budget_year)|signed }} vs budget · booked {{ upto }} {{ bv.actual_closed|money }} + {{ bv.predicted_rest|money }} still to come by the P&amp;L formulas</span></div>
-    <div><small>Budget {{ upto }}</small><b>{{ bv.budget_closed|money }}</b></div>
-    <div><small>Actual {{ upto }}</small><b>{{ bv.actual_closed|money }}</b>
+    <div data-open="d-b-budget" role="button" tabindex="0" title="Click for how this is worked out"><small>Full-year budget</small><b>{{ bv.budget_year|money }}</b></div>
+    {% set bp = (bv.actual_closed / bv.budget_year * 100) if bv.budget_year else 0 %}{% set rp = (bv.predicted_rest / bv.budget_year * 100) if bv.budget_year else 0 %}
+    <div class="pred" data-open="d-b-pred" role="button" tabindex="0" title="Click for how this is worked out"><small>{{ bv.fy }} current predicted total (P&amp;L)</small><b>{{ bv.predicted|money }}</b>
+      <div class="pbar" role="img" aria-label="Booked and still to come against the full-year budget"><i style="width:{{ [bp, 100]|min }}%"></i><i class="r" style="width:{{ [rp, 100 - [bp, 100]|min]|min }}%"></i></div>
+      <span><b class="pp">{{ '%.0f'|format(bv.predicted / bv.budget_year * 100 if bv.budget_year else 0) }}%</b> of budget · {{ bv.actual_closed|k }} booked + {{ bv.predicted_rest|k }} to come</span></div>
+    <div data-open="d-b-bclosed" role="button" tabindex="0" title="Click for how this is worked out"><small>Budget {{ upto }}</small><b>{{ bv.budget_closed|money }}</b></div>
+    <div data-open="d-b-actual" role="button" tabindex="0" title="Click for how this is worked out"><small>Actual {{ upto }}</small><b>{{ bv.actual_closed|money }}</b>
       <span class="{{ 'neg' if bv.vs_closed < 0 else 'pos' }}">{{ bv.vs_closed|signed }} · {{ '%.0f'|format(bv.pct_closed * 100) }}% of budget {{ upto }}</span></div>
-    <div><small>{{ bv.month[:3] }} so far (part month)</small><b>{{ bv.actual_current|money }}</b><span>of {{ bv.budget_current|money }} budget</span></div>
+    <div data-open="d-b-part" role="button" tabindex="0" title="Click for how this is worked out"><small>{{ bv.month[:3] }} so far (part month)</small><b>{{ bv.actual_current|money }}</b><span>of {{ bv.budget_current|money }} budget</span></div>
     {% if bv.scheduled_rest is not none %}
-    <div><small>Rest of {{ bv.fy }} by P&amp;L formula</small><b>{{ bv.scheduled_rest|money }}</b><span>live projects, {{ bv.month[:3] }}–Jun, capped at each project's contract still to recognise · {{ bv.secured|money }} still to recognise in all</span></div>
-    <div class="gap"><small>Still to win this year</small><b class="{{ 'neg' if bv.gap > 0 }}">{{ bv.gap|money }}</b><span>budget − current predicted total (P&amp;L)</span></div>
-    {% if bv.pipeline_w is defined %}<div><small>Pipeline (weighted)</small><b>{{ bv.pipeline_w|money }}</b><span><a href="#pipeline">open Systems enquiries</a> → {% if bv.gap_after > 0 %}{{ bv.gap_after|money }} still to win after pipeline{% else %}budget covered, {{ (-bv.gap_after)|money }} over{% endif %}</span></div>{% endif %}
+    <div data-open="d-b-rest" role="button" tabindex="0" title="Click for how this is worked out"><small>Rest of {{ bv.fy }} by P&amp;L formula</small><b>{{ bv.scheduled_rest|money }}</b><span>live projects, {{ bv.month[:3] }}–Jun, capped at each project's contract still to recognise · {{ bv.secured|money }} still to recognise in all</span></div>
+    <div class="gap" data-open="d-b-win" role="button" tabindex="0" title="Click for how this is worked out"><small>Still to win this year</small><b class="{{ 'warm' if bv.gap > 0 }}">{{ bv.gap|money }}</b><span>budget − current predicted total (P&amp;L)</span></div>
+    {% if bv.pipeline_w is defined %}<div data-open="d-b-pipe" role="button" tabindex="0" title="Click for how this is worked out"><small>Pipeline (weighted)</small><b>{{ bv.pipeline_w|money }}</b><span><a href="#pipeline">open Systems enquiries</a> → {% if bv.gap_after > 0 %}{{ bv.gap_after|money }} still to win after pipeline{% else %}budget covered, {{ (-bv.gap_after)|money }} over{% endif %}</span></div>{% endif %}
     {% else %}
-    <div><small>Secured, still to recognise</small><b>{{ bv.secured|money }}</b><span>live projects' contracts not yet recognised</span></div>
-    <div class="gap"><small>Still to win this year</small><b class="{{ 'neg' if bv.gap > 0 }}">{{ bv.gap|money }}</b><span>budget − actual to date − secured</span></div>
+    <div data-open="d-b-rest" role="button" tabindex="0" title="Click for how this is worked out"><small>Secured, still to recognise</small><b>{{ bv.secured|money }}</b><span>live projects' contracts not yet recognised</span></div>
+    <div class="gap"><small>Still to win this year</small><b class="{{ 'warm' if bv.gap > 0 }}">{{ bv.gap|money }}</b><span>budget − actual to date − secured</span></div>
     {% endif %}
   </div>
   <div class="bud-tables">
