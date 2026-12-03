@@ -112,7 +112,7 @@
 <p class="headline">
   <button type="button" class="lk" data-open="d-o-contract">Contracts <b>{{ t.contract|money }}</b></button> <small>({{ t.contract_orig|money }} + {{ t.variations|money }} variations)</small>
   · <button type="button" class="lk" data-open="d-o-out">Expected cost <b>{{ t.cost_expected|money }}</b></button>
-  · <button type="button" class="lk" data-open="d-o-final">Gross margin <b>{{ t.gm|money }}</b> {{ t.gm_pct|pct }} → net <b>{{ t.nm|money }}</b> after BHF labour</button>
+  · <button type="button" class="lk" data-open="d-o-final">Gross margin <b>{{ t.gm|money }}</b> {{ t.gm_pct|pct }} → net <b>{{ t.nm|money }}</b> after labour / overheads</button>
   <small>· live projects only; completed projects count in Financial years below</small>
 </p>
 {% if p %}{{ fy_recon(p, t.fy_docs, pf.fy_now, 'd-o-in', 'd-o-out', 'd-o-now') }}{% endif %}
@@ -122,7 +122,7 @@
     <div class="cap">Live projects <span class="tag">{{ pf.views|length }}</span><span class="more">click a project for its dashboard</span></div>
     <div class="cbody">
     <table class="tbl ptbl">
-      <thead><tr><th>Project</th><th>Opening 1 Jul<small>received − paid before {{ pf.fy_now }}</small></th><th>{{ pf.fy_now }} received</th><th>{{ pf.fy_now }} paid</th><th>Cash now</th><th>To receive<small>− to pay</small></th><th>Final position</th><th>Gross margin</th><th>Net after labour</th><th class="c">Attention</th><th class="c">PDFs not filed</th></tr></thead>
+      <thead><tr><th>Project</th><th>Opening 1 Jul<small>received − paid before {{ pf.fy_now }}</small></th><th>{{ pf.fy_now }} received</th><th>{{ pf.fy_now }} paid</th><th>Cash now</th><th>To receive<small>− to pay</small></th><th>Final position</th><th>Gross margin</th><th>Net project (after labour / overheads)</th><th class="c">Attention</th><th class="c">PDFs not filed</th></tr></thead>
       <tbody>
       {% for v in pf.views %}
       {% set c = v.cost %}{% set q = v.position %}
@@ -215,11 +215,11 @@
 {% endcall %}
 
 {% call drawer('d-o-final', 'Final position and margin — all live projects', 'what the jobs make', size='wide') %}
-  {{ explain('What the live jobs are expected to make once everything is in and out, and the margin on contract value before and after BHF labour.', 'Final position = everything in − everything out.   Gross margin = contract value − expected cost.   Net after BHF labour = gross margin − internal labour.') }}
-  <table class="tbl"><thead><tr><th>Project</th><th>Expected in</th><th>Expected out</th><th>Final position</th><th>Contract</th><th>Gross margin</th><th>GM %</th><th>BHF labour</th><th>Net</th><th>Net %</th></tr></thead><tbody>
+  {{ explain('What the live jobs are expected to make once everything is in and out, and the margin on contract value before and after labour / overheads.', 'Final position = everything in − everything out.   Gross margin = contract value − expected cost.   Net after labour / overheads = gross margin − internal labour.') }}
+  <table class="tbl"><thead><tr><th>Project</th><th>Expected in</th><th>Expected out</th><th>Final position</th><th>Contract</th><th>Gross margin</th><th>GM %</th><th>Labour / overheads</th><th>Net project</th><th>Net %</th></tr></thead><tbody>
   {% for v in pf.views %}<tr><td><a href="/p/{{ v.code }}">{{ v.code }}</a> {{ v.name }}</td><td class="num">{{ v.rev.expected|money }}</td><td class="num">{{ v.cost.expected|money }}</td><td class="num">{{ v.position.final|money }}</td><td class="num">{{ v.contract|money }}</td><td class="num">{{ v.gm|money }}</td><td class="num">{{ v.gm_pct|pct }}</td><td class="num">{{ v.labour|money }}</td><td class="num {{ 'neg' if v.nm < 0 }}">{{ v.nm|money }}</td><td class="num">{{ v.nm_pct|pct }}</td></tr>{% endfor %}
   <tr class="tot"><td>Total</td><td>{{ (p.in_done + p.in_tocome)|money }}</td><td>{{ t.cost_expected|money }}</td><td>{{ p.final|money }}</td><td>{{ t.contract|money }}</td><td>{{ t.gm|money }}</td><td>{{ t.gm_pct|pct }}</td><td>{{ t.labour|money }}</td><td>{{ t.nm|money }}</td><td>{{ t.nm_pct|pct }}</td></tr></tbody></table>
-  {{ basis('Final position uses the incoming forecast lines; margin uses Contract Value on the Projects sheet, so they differ where contract value is not all on incoming lines. BHF labour is Internal Labour on the Projects sheet and is not in the cashflow. Live projects only.') }}
+  {{ basis('Final position uses the incoming forecast lines; margin uses Contract Value on the Projects sheet, so they differ where contract value is not all on incoming lines. Labour / overheads is Internal Labour on the Projects sheet and is not in the cashflow. Live projects only.') }}
 {% endcall %}
 
 {% call drawer('d-o-contract', 'Contract value — all live projects', 'original contract and variations', size='mid') %}

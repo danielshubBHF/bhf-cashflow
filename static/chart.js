@@ -83,7 +83,7 @@
     data: { labels: rows.map(r => r.label), datasets: datasets() },
     plugins: [marks],
     options: {
-      maintainAspectRatio: false, animation: { duration: 250 },
+      responsive: false, maintainAspectRatio: false, animation: { duration: 250 },
       interaction: { mode: "index", intersect: false },
       layout: { padding: { top: 14 } },
       plugins: {
@@ -126,5 +126,5 @@
     chart.update();
   }
   if (el.dataset.pick && el.dataset.pick !== "All") show(el.dataset.pick);
-  window.bhfChart = chart;
+  window.bhfChart = chart; window.bhfLockSize && window.bhfLockSize(chart);
 })();

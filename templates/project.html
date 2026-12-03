@@ -20,14 +20,15 @@
 <div class="panes">
 <section class="pane on" data-tab="cashflow" role="tabpanel" aria-label="Cashflow">
 {% set c = v.cost %}
-<p class="headline">
+<div class="headline">
   <button type="button" class="lk" data-open="d-contract">Contract <b>{{ v.contract|money }}</b></button>{% if v.variations %} <small>({{ v.contract_orig|money }} + {{ v.variations|money }} variations)</small>{% endif %}
   · <button type="button" class="lk" data-open="d-out">Expected cost <b>{{ c.expected|money }}</b></button>
   {% set bp = (bv.projects|selectattr('code', 'equalto', v.code)|list|first) if bv else None %}
   {% if bp %}· {{ bv.fy }} recognised <b>{{ bp.fy|money }}</b>, still to recognise <b>{{ bp.remaining|money }}</b>{% endif %}
-  · <button type="button" class="lk" data-open="d-margin">Gross margin <b class="{{ 'neg' if v.gm < 0 }}">{{ v.gm|money }}</b> {{ v.gm_pct|pct }} → net <b>{{ v.nm|money }}</b> after BHF labour</button>
-  · <button type="button" class="lk" data-open="d-margin" title="Edit the BHF labour for this project">BHF labour <b>{{ v.labour|money }}</b>{% if v.labour_manual %} <small>(edited)</small>{% endif %} ✎</button>
-</p>
+  · <button type="button" class="lk" data-open="d-margin">Gross margin <b class="{{ 'neg' if v.gm < 0 }}">{{ v.gm|money }}</b> {{ v.gm_pct|pct }}</button>
+  <form method="post" action="/p/{{ v.code }}/labour" class="labourinline"> − <label>Labour / overheads <input name="labour" value="{{ v.labour|amt if v.labour else '' }}" inputmode="decimal" placeholder="0" aria-label="Labour and overheads in dollars"></label><button class="btn ghost" title="Save labour / overheads">Save</button>{% if v.labour_manual %}<button class="btn ghost" name="reset" value="1" title="Back to the costing figure ({{ v.labour_costing|money }})">Reset</button>{% endif %}</form>
+  = <button type="button" class="lk netproj" data-open="d-margin">Net project margin <b class="{{ 'neg' if v.nm < 0 }}">{{ v.nm|money }}</b> {{ v.nm_pct|pct }}</button>
+</div>
 {{ fy_recon(p, v.fy_docs.get(v.fy_now, {'invoiced': 0, 'billed': 0}), v.fy_now, 'd-in', 'd-out', 'd-fy') }}
 <div class="ctables">
   {{ incoming_table(v.ledger_lines['in'], p, v.fy_now) }}
@@ -130,17 +131,17 @@
 {% endcall %}
 
 {% call drawer('d-margin', 'Margin and final position', v.code ~ ' · what the job makes', size='mid') %}
-  {{ explain('What the job is expected to make: the contract less everything it is expected to cost, then less the BHF labour budgeted for it.',
-     'Gross margin = contract value − expected cost.   Net after BHF labour = gross margin − internal labour.   Final cash position = everything in − everything out.') }}
+  {{ explain('What the job is expected to make: the contract less everything it is expected to cost, then less the labour / overheads budgeted for it.',
+     'Gross margin = contract value − expected cost.   Net project margin = gross margin − internal labour.   Final cash position = everything in − everything out.') }}
   <table class="tbl"><tbody>
     <tr><td>Contract value <small>Projects sheet</small></td><td class="num">{{ v.contract|money }}</td><td></td></tr>
     <tr><td>− Expected cost</td><td class="num">{{ c.expected|money }}</td><td class="muted">{{ c.expected|share(v.contract) }}</td></tr>
     <tr class="tot"><td>Gross margin</td><td>{{ v.gm|money }}</td><td>{{ v.gm_pct|pct }}</td></tr>
-    <tr><td>− BHF labour <small>Internal Labour, Projects sheet</small></td><td class="num">{{ v.labour|money }}</td><td></td></tr>
-    <tr class="tot"><td>Net after BHF labour</td><td>{{ v.nm|money }}</td><td>{{ v.nm_pct|pct }}</td></tr>
+    <tr><td>− Labour / overheads <small>Internal Labour, Projects sheet</small></td><td class="num">{{ v.labour|money }}</td><td></td></tr>
+    <tr class="tot"><td>Net project margin</td><td>{{ v.nm|money }}</td><td>{{ v.nm_pct|pct }}</td></tr>
   </tbody></table>
   <form method="post" action="/p/{{ v.code }}/labour" class="labourform" id="margin">
-    <label>BHF labour for this job <input name="labour" value="{{ v.labour|amt if v.labour else '' }}" inputmode="decimal" placeholder="e.g. 160000" aria-label="BHF labour in dollars"></label>
+    <label>Labour / overheads for this job <input name="labour" value="{{ v.labour|amt if v.labour else '' }}" inputmode="decimal" placeholder="e.g. 160000" aria-label="Labour and overheads in dollars"></label>
     <button class="btn">Save labour</button>
     {% if v.labour_manual %}<button class="btn ghost" name="reset" value="1">Reset to costing ({{ v.labour_costing|money }})</button>{% endif %}
     <small>Starts as the costing sheet's figure{% if v.labour_costing %} ({{ v.labour_costing|money }}){% endif %}. Changing it updates net margin and the P&amp;L cost schedule.</small>
@@ -152,7 +153,7 @@
     <tr class="tot"><td>Final position</td><td>{{ p.final|money }}</td></tr>
   </tbody></table>
   {% if (p.final - v.gm)|abs >= 1 %}<div class="note"><b>Why they differ.</b> The final position uses the incoming lines ({{ v.rev.expected|money }}); margin uses the Contract Value ({{ v.contract|money }}). The {{ (v.contract - v.rev.expected)|signed }} difference isn't on an incoming line yet.</div>{% endif %}
-  {{ basis('Expected cost and expected in as on the Incoming and Outgoing drawers. BHF labour is not in the cashflow; it is taken off for the net margin only.') }}
+  {{ basis('Expected cost and expected in as on the Incoming and Outgoing drawers. Labour / overheads are not in the cashflow; it is taken off for the net margin only.') }}
 {% endcall %}
 
 {% call drawer('d-contract', 'Contract value', v.code ~ ' · from the Projects sheet, split by the incoming forecast lines') %}

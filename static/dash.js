@@ -1,3 +1,28 @@
+// One page on any screen: the layout is designed to fit about 1366x745. On a bigger window scale the whole board up
+// (CSS zoom) so type and tables grow to fill it; on a short one mark it "tight" so the layout squeezes a bit more.
+(() => {
+  const base = { w: 1366, h: 745 }, root = document.documentElement;
+  function fit() {
+    const w = window.innerWidth, h = window.innerHeight;
+    const z = w < 1100 ? 1 : Math.max(1, Math.min(w / base.w, h / base.h, 1.7));
+    root.style.setProperty("--z", z.toFixed(3));
+    const b = document.querySelector(".board");      // vh units are unreliable under zoom: size the board in px
+    if (b) { const on = w >= 1100 && h >= 600; b.style.height = on ? (h / z).toFixed(1) + "px" : ""; b.style.width = on && z > 1 ? (w / z).toFixed(1) + "px" : ""; }
+    root.classList.toggle("tight", w >= 1100 && h / z <= 800);
+    window.bhfChart && window.bhfChart.resize(); window.bhfBudChart && window.bhfBudChart.resize();
+  }
+  // Chart.js measures its box with getBoundingClientRect, which a CSS zoom inflates: give it the box's own size instead.
+  window.bhfLockSize = c => {
+    if (!c) return;
+    const p = c.canvas.parentNode, orig = c.resize.bind(c);
+    c.resize = () => { if (p.clientWidth && p.clientHeight) orig(p.clientWidth, p.clientHeight); };
+    c.canvas.style.position = "absolute"; c.canvas.style.left = c.canvas.style.top = "0";
+    c.resize();
+  };
+  fit();
+  let t; window.addEventListener("resize", () => { clearTimeout(t); t = setTimeout(fit, 100); });
+})();
+
 // Section tabs: each page is split into sections (.pane[data-tab]) that each fit one screen.
 //  - The chosen tab is kept in the URL hash (#pl, #chart …), so links and the reload after a save come back to it.
 //  - A hash naming something inside a section (#attention, #pl) opens that section; data-also lists extra names.
@@ -246,9 +271,10 @@ document.addEventListener("submit", e => {
       { label: "Projected by P&L formula", data: proj, borderColor: v("--cyan") || "#00A4C7", borderDash: [6, 4], borderWidth: 2, pointRadius: 0, tension: 0 },
       ...(hasPipe ? [{ label: "Projected + pipeline (weighted)", data: withPipe, borderColor: "#c98a1f", borderDash: [2, 3], borderWidth: 2.5, pointRadius: 0, tension: 0 }] : []),
     ] },
-    options: { responsive: true, maintainAspectRatio: false, interaction: { mode: "index", intersect: false },
+    options: { responsive: false, maintainAspectRatio: false, interaction: { mode: "index", intersect: false },
       plugins: { legend: { position: "top", align: "end", labels: { boxWidth: 14, font: { size: 12 } } },
                  tooltip: { callbacks: { label: c => c.parsed.y == null ? null : `${c.dataset.label}: ${fmt(c.parsed.y)}` } } },
       scales: { y: { ticks: { callback: fmt, font: { size: 12 } }, grid: { color: "#eef2f6" } }, x: { ticks: { font: { size: 12 } }, grid: { display: false } } } },
   });
+  window.bhfLockSize(window.bhfBudChart);
 })();
