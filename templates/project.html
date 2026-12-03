@@ -26,6 +26,7 @@
   {% set bp = (bv.projects|selectattr('code', 'equalto', v.code)|list|first) if bv else None %}
   {% if bp %}· {{ bv.fy }} recognised <b>{{ bp.fy|money }}</b>, still to recognise <b>{{ bp.remaining|money }}</b>{% endif %}
   · <button type="button" class="lk" data-open="d-margin">Gross margin <b class="{{ 'neg' if v.gm < 0 }}">{{ v.gm|money }}</b> {{ v.gm_pct|pct }} → net <b>{{ v.nm|money }}</b> after BHF labour</button>
+  · <button type="button" class="lk" data-open="d-margin" title="Edit the BHF labour for this project">BHF labour <b>{{ v.labour|money }}</b>{% if v.labour_manual %} <small>(edited)</small>{% endif %} ✎</button>
 </p>
 {{ fy_recon(p, v.fy_docs.get(v.fy_now, {'invoiced': 0, 'billed': 0}), v.fy_now, 'd-in', 'd-out', 'd-fy') }}
 <div class="ctables">
@@ -138,6 +139,12 @@
     <tr><td>− BHF labour <small>Internal Labour, Projects sheet</small></td><td class="num">{{ v.labour|money }}</td><td></td></tr>
     <tr class="tot"><td>Net after BHF labour</td><td>{{ v.nm|money }}</td><td>{{ v.nm_pct|pct }}</td></tr>
   </tbody></table>
+  <form method="post" action="/p/{{ v.code }}/labour" class="labourform" id="margin">
+    <label>BHF labour for this job <input name="labour" value="{{ v.labour|amt if v.labour else '' }}" inputmode="decimal" placeholder="e.g. 160000" aria-label="BHF labour in dollars"></label>
+    <button class="btn">Save labour</button>
+    {% if v.labour_manual %}<button class="btn ghost" name="reset" value="1">Reset to costing ({{ v.labour_costing|money }})</button>{% endif %}
+    <small>Starts as the costing sheet's figure{% if v.labour_costing %} ({{ v.labour_costing|money }}){% endif %}. Changing it updates net margin and the P&amp;L cost schedule.</small>
+  </form>
   <h3>Final cash position</h3>
   <table class="tbl"><tbody>
     <tr><td>Expected in <small>all incoming lines</small></td><td class="num">{{ v.rev.expected|money }}</td></tr>

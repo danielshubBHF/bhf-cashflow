@@ -702,7 +702,9 @@ def project_view(p: dict, forecasts: list, txns: list, schedule: list, today: st
         "code": code, "name": p.get("Name") or "", "pm": p.get("PM") or "", "status": p.get("Status") or "",
         "contract": contract, "contract_orig": contract_orig, "variations": variations,
         "contract_diff": contract_diff if abs(contract_diff) >= 0.5 else 0.0,
-        "labour": labour, "rev": rev, "cost": cost,
+        "labour": labour, "labour_costing": num(p.get("Internal Labour (costing)")) or labour,
+        "labour_manual": bool(p.get("Internal Labour (costing)")) and abs(labour - num(p.get("Internal Labour (costing)"))) >= 0.5,
+        "rev": rev, "cost": cost,
         "gm": gm, "gm_pct": gm / contract if contract else 0,
         "nm": gm - labour, "nm_pct": (gm - labour) / contract if contract else 0,
         "cash_position": rev["paid"] - cost["paid"],
@@ -929,6 +931,11 @@ def budget_view(b: dict | None, views: list, today: str, scheduled: dict | None 
     else:
         t["scheduled_rest"] = None
         t["outlook"] = round(t["actual_ytd"] + t["secured"], 2)
+    # FY current predicted total by P&L = what the P&L has booked to the end of the last closed month + the P&L formula
+    # for the rest of the year (it covers the current month in full, so the part month is not added on top).
+    # The same figure as the outlook, so predicted + still to win = full-year budget.
+    t["predicted"] = t["outlook"]
+    t["predicted_rest"] = t["scheduled_rest"] if scheduled is not None else t["secured"]
     t["gap"] = round(t["budget_year"] - t["outlook"], 2)
     return {"fy": b["fy"], "month": cur, "at": b.get("at"), "rows": rows, "projects": projects, **t}
 

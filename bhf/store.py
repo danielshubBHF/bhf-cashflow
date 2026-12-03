@@ -134,7 +134,7 @@ class Store:
             if self._writes != w0:                         # a save landed while fetching: fetch again
                 continue
             self._tables.update(tables)
-            self._flag_table, self._pipe_table = extra["flags"], extra["pipe"]
+            self._flag_table, self._pipe_table, self._enq_table = extra["flags"], extra["pipe"], extra["enq"]
             self._flags, self._pipe, self._enq = res.get("flags", []), res.get("pipe", []), res.get("enq", [])
             self.data = tuple(res[k] for k in NAMES)
             self.at = self._flags_at = self._pipe_at = time.time()
@@ -351,6 +351,27 @@ class Store:
         self._update("projects", [(row, changes(row, values))])
         return None
 
+    def save_labour(self, code: str, amount) -> str | None:
+        """The BHF labour for a project (Projects sheet "Internal Labour"). It starts as the costing sheet's figure; the
+        first manual entry keeps that figure in "Internal Labour (costing)" so it can be shown and restored.
+        amount None = go back to the costing figure."""
+        row = next((p for p in self.load()[0] if p.get("Project") == code), None)
+        if row is None:
+            return "Unknown project."
+        default = row.get("Internal Labour (costing)")
+        if default in (None, ""):
+            default = row.get("Internal Labour")
+        if amount is None:
+            values = {"Internal Labour": default if default not in (None, "") else None}
+        else:
+            values = {"Internal Labour (costing)": default if default not in (None, "") else None, "Internal Labour": amount}
+        if not self.demo:
+            t = self.table("projects")
+            for title in values:
+                t.ensure_column(title, "TEXT_NUMBER", 110)
+        self._update("projects", [(row, changes(row, values))])
+        return None
+
     # ---- pipeline: enquiries (read only) and the overrides typed on the Pipeline tab
     def pipeline(self) -> tuple[list, list]:
         if self.demo:
@@ -358,7 +379,8 @@ class Store:
         if getattr(self, "_pipe_at", 0) != self.at:          # reload with the rest of the data
             from .smartsheet_db import Table
             try:
-                self._enq = Table(config.SHEET_ENQUIRIES).load()
+                self._enq_table = Table(config.SHEET_ENQUIRIES)
+                self._enq = self._enq_table.load()
             except Exception:
                 log.exception("enquiries sheet")
                 self._enq = []
@@ -366,6 +388,25 @@ class Store:
             self._pipe = self._pipe_table.load() if self._pipe_table else []
             self._pipe_at = self.at
         return self._enq, self._pipe
+
+    OUTCOMES = ("Won", "Lost", "Dead")
+
+    def close_enquiry(self, row_id, outcome: str) -> str | None:
+        """Mark an enquiry Won / Lost / Dead on the Enquiries Pipeline Mastersheet itself (the BD team's sheet), so it
+        leaves the pipeline here and in every other view of that sheet. Writes the two outcome columns the pipeline
+        filter reads; the rest of the row is left alone."""
+        if outcome not in self.OUTCOMES:
+            return "Pick Won, Lost or Dead."
+        enq, _ = self.pipeline()
+        row = next((r for r in enq if str(r.get("_id")) == str(row_id)), None)
+        if row is None:
+            return "That enquiry has changed in Smartsheet since this page loaded. Refresh and try again."
+        values = {"Won/Lost/Dead": outcome, "Proposal Outcome (Won/Lost/Dead)": outcome}
+        self._writes += 1
+        if not self.demo:
+            self._enq_table.update([(row["_id"], values)])
+        row.update(values)
+        return None
 
     def save_pipeline(self, row_id, name: str, values: dict) -> str | None:
         if not self.demo and not config.SHEET_PIPELINE:

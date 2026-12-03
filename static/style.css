@@ -929,3 +929,93 @@ html.js .board.scroll{height:auto;min-height:100vh}
 
 .newjobs{flex:none;background:var(--amber-bg);border-left:3px solid var(--amber);border-radius:0 7px 7px 0;padding:8px 12px;font-size:13px;color:var(--grey)}
 .newjobs b{color:var(--amber-d)} .newjobs .nj{display:block;margin:3px 0 0 4px;color:var(--navy);font-weight:600} .newjobs .nj small{display:inline;margin-left:6px;font-weight:400} .newjobs .how{display:block;margin-top:5px;font-size:12px}
+
+/* ---- one page (Dec 26): everything on a page fits the window on a laptop, so nothing needs a scroll bar.
+   Tighter type and padding; the long explanatory notes shrink; the budget page puts its three blocks side by side.
+   A scroll bar only appears if a table still has more rows than the window can hold. */
+@media (min-width:1100px){
+  body{font-size:12.5px;line-height:1.3}
+  .board{gap:6px;padding:6px 14px 4px}
+  .brandlogo{height:24px}
+  header.top{gap:10px;min-height:0}
+  header.top .ttl .sub{display:none}
+  header.top+.ptabs{margin-top:-3px}
+  .ptabs{padding:2px;border-radius:8px} .ptabs a{padding:3px 10px;gap:6px} .ptabs a b{font-size:12px} .ptabs a span{font-size:10.5px}
+  .pagebar{gap:8px;row-gap:4px} .pagebar h2{font-size:14px} .pagebar .by{font-size:10.5px}
+  .sectabs{padding:2px} .sectabs button{padding:4px 12px;font-size:12px}
+  .btn{padding:4px 10px;font-size:12px}
+  .headline{font-size:12px;line-height:1.3} .headline small{font-size:11px}
+  .recon-strip{padding:4px 10px} .rs th{font-size:10.5px;padding:1px 8px 3px} .rs td{padding:2px 8px;font-size:12.5px} .rs td:first-child{font-size:12px}
+  .rs tr.net td{font-size:13.5px} .rs-docs{font-size:11px;padding:3px 8px 0;margin-top:0}
+  .ct-card,.budget{padding:6px 10px 4px}
+  .ct-head{margin-bottom:2px;gap:8px} .ct-head h3{font-size:13px} .ct-head span{font-size:10.5px}
+  .ct th,.ct td{padding:2px 6px;font-size:11.5px;line-height:1.2}
+  .ct th{font-size:10.5px}
+  .ct td small,.ct th small{font-size:9.5px}
+  .ct tfoot td{padding:3px 6px}
+  .ct-card .ct td:first-child{min-width:0}
+  .ct-card .ct td:first-child small{display:inline-block;max-width:55%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom;margin-left:4px}
+  .ct-card .ct td.n small{display:inline;margin-left:4px;white-space:nowrap}
+  .ct-card .ct td.n small.neg{display:block;margin:0}
+  .foot{font-size:9.5px;line-height:1.3}
+  .bud-note{display:none}
+  .js .pane.on{overflow:auto}
+  /* FY budget page: key figures on one line, then months | projects | chart side by side */
+  .bud-line{margin:3px 0 5px;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+  .bud-line>div{padding:3px 8px 2px}
+  .bud-line small{font-size:10px;line-height:1.15;min-height:2.3em}
+  .bud-line b{font-size:16px;line-height:1.2}
+  .bud-line span{font-size:9.5px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .bud-line .pred b{color:var(--navy)} .bud-line .pred{background:#eaf6fa}
+  .bud-tables{grid-template-columns:minmax(0,41fr) minmax(0,59fr);gap:12px}
+  .bud-months col{width:auto!important}
+  .bud-months th,.bud-months td{padding:2px 5px}
+  .bud-right{display:flex;flex-direction:column;min-height:0;gap:4px}
+  .bud-tables .ct-scroll{overflow:visible}
+  .bud-right>.ct-scroll{min-height:0;overflow:visible;flex:none}
+  .bud-chart{flex:1 1 150px;min-height:120px;position:relative}
+  .bud-proj th:first-child{width:auto}
+  .bud-proj td:first-child{max-width:190px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bud-proj td a{white-space:nowrap}
+  .ct.bud-proj th{font-size:9.5px;padding:2px 4px} .ct.bud-proj td{padding:2px 4px;font-size:11px}
+  /* project pages and the Cash page: the two tables share what is left; the Outgoing list is long, so it is the one that scrolls */
+  .js .pane .ctables{min-height:0}
+  .ct-card .ct-scroll{scrollbar-width:thin}
+  .ct .tg{padding:0 3px}
+  .ct td .lk{font-size:11.5px}
+  /* Cash page */
+  .odash .c-proj .cbody{overflow:visible}
+  .tbl.ptbl td,.tbl.ptbl th{padding:3px 6px;font-size:11.5px;line-height:1.2} .tbl.ptbl th{font-size:10px}
+  .ptbl td:first-child{min-width:0;max-width:280px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ptbl td:first-child small{display:none}
+  .ptbl td small,.ptbl th small{font-size:9.5px;display:inline;margin-left:4px}
+  .ptbl th small{display:block;margin:0}
+  /* Pipeline page */
+  .pipe-line>div{padding:3px 8px} .pipe-line small{font-size:10px} .pipe-line b{font-size:15px} .pipe-line span{font-size:9.5px;line-height:1.2}
+  .pipe-tbl th,.pipe-tbl td{padding:2px 6px;font-size:11.5px} .pipe-tbl td:first-child{min-width:0}
+  .pipe-tbl td small{display:inline;margin-left:4px;font-size:9.5px}
+  .pipe-tbl input{font-size:11.5px;padding:1px 4px}
+  .pipe-tbl input[type=month]{width:8.5rem}
+  .pipe-check,.pipe-defaults{font-size:10px;margin:3px 0 0}
+  /* project tabs: code only (the open one shows its name), so the row fits without a side scroll */
+  .ptabs a:not([aria-current]) span{display:none}
+  .ptabs{overflow-x:hidden}
+  /* Cash by month: financial-years table */
+  .fyt th,.fyt td{padding:2px 6px;font-size:11px;line-height:1.2} .fyt th{font-size:10px} .fyt td:first-child{white-space:nowrap}
+  .c-ofy .tbl td,.c-ofy .tbl th{padding:2px 6px;font-size:11px;line-height:1.2}
+  .c-ofy .tbl td:first-child{white-space:nowrap}
+  /* needs attention list */
+  .att li{font-size:11.5px;line-height:1.25;padding:5px 0 5px 12px} .att .k{font-size:9.5px}
+  .att input{font-size:11px;padding:2px 6px}
+}
+@media (min-width:1100px) and (max-height:800px){
+  .rs td{padding:1px 8px} .bud-line small{min-height:0}
+  .ct th,.ct td{padding-top:1px;padding-bottom:1px} .ct tfoot td{padding:2px 6px}
+  .rs-docs{display:none}
+  .ct-card .ct td:first-child small{display:none}
+}
+.closeform select{font-size:11px;padding:0 2px;margin-right:2px}
+.labourform{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 4px;padding:8px 10px;background:var(--tile);border:1px solid var(--edge);border-radius:8px}
+.labourform label{display:flex;gap:6px;align-items:center;font-weight:600;color:var(--navy)}
+.labourform input{font:inherit;padding:3px 6px;border:1px solid var(--edge);border-radius:6px;width:9rem}
+.labourform small{flex-basis:100%}

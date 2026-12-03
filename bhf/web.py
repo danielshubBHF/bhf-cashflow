@@ -66,7 +66,7 @@ def pie(values) -> str:
 
 
 LOGO = (ROOT / "static" / "logo-datauri.txt").read_text(encoding="utf-8").strip()      # BHF logo, inlined once
-ASSET_V = "2610x"          # bump when static/*.css or *.js change, so browsers fetch the new file
+ASSET_V = "2612a"          # bump when static/*.css or *.js change, so browsers fetch the new file
 tpl.env.globals.update(asset_v=ASSET_V, fy_start=model.fy_start, norm=model.norm, cost_types=editor.COST_TYPES, pal=PAL, pie=pie, logo=LOGO,
                         today=lambda: dt.date.today().isoformat())
 app.include_router(auth.router)
@@ -154,6 +154,16 @@ def overview(request: Request):
                      for j in (b.get("new_jobs") or [])]
     c["err"] = request.query_params.get("err")
     return tpl.TemplateResponse(request, "overview.html", c)
+
+
+@app.post("/pipeline/{row_id}/close")
+async def close_pipeline(request: Request, row_id: str):
+    """Close an enquiry as Won / Lost / Dead: written back to the Enquiries Pipeline Mastersheet in Smartsheet."""
+    if (r := auth.require(request)):
+        return r
+    form = await request.form()
+    err = _safely(store.close_enquiry, row_id, str(form.get("outcome") or ""))
+    return RedirectResponse("/?" + (f"err={quote(err)}&" if err else "") + "tab=pipeline#pipeline", status_code=303)
 
 
 @app.post("/pipeline/{row_id}")
@@ -265,6 +275,26 @@ async def save_pl(request: Request, code: str):
         err = _safely(store.save_project, code, {"P&L Start": f"{pl.ym(start)}-01" if start else None,
                                                  "P&L Stages": "/".join(map(str, months)) if months else None})
     return _done(request, code, err, "pl")
+
+
+@app.post("/p/{code}/labour")
+async def save_labour(request: Request, code: str):
+    """The PM's BHF labour figure for the project (blank or Reset = the costing sheet's figure)."""
+    if (r := auth.require(request)):
+        return r
+    form = await request.form()
+    raw = str(form.get("labour") or "").replace("$", "").replace(",", "").strip()
+    err, amount = None, None
+    if not form.get("reset") and raw:
+        try:
+            amount = float(raw)
+            if amount < 0:
+                raise ValueError
+        except ValueError:
+            err = "BHF labour must be a dollar amount, e.g. 160000."
+    if not err:
+        err = "Unknown project." if not _known(code) else _safely(store.save_labour, code, amount)
+    return _done(request, code, err, "margin")
 
 
 @app.post("/p/{code}/pl/lock")

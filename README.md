@@ -108,3 +108,11 @@ python tests/test_model.py && python tests/test_sync_linking.py && python tests/
 python -m bhf.tidy_forecasts               # needs SMARTSHEET_TOKEN; shows how it would group the Forecasts sheet (--apply to do it)
 python -m bhf.sync --dry-run               # needs the env vars; prints what it would change
 ```
+
+
+## Dec 2026 changes (Chirag's list)
+- **One page.** Every page fits a laptop window (1366×768 and up) without scroll bars: tighter type, project tabs show the code only, and the FY budget page puts its figures, months table, project table and chart on one screen.
+- **Pipeline close.** Each enquiry on the Pipeline tab has *Won / Lost / Dead + Close*. It writes the outcome (*Won/Lost/Dead* and *Proposal Outcome*) onto the Enquiries Pipeline Mastersheet row in Smartsheet, so the enquiry leaves the pipeline here and for everyone using that sheet. Anything changed in that sheet comes through at the next refresh (cache is 5 minutes, or press Refresh).
+- **BHF labour entry.** On each project, *BHF labour* (headline, or Margin drawer) is editable. It starts as the costing figure; the first edit keeps that figure in *Internal Labour (costing)* on Projects so *Reset to costing* works. It feeds net margin and the P&L cost schedule.
+- **FY predicted total.** The FY budget card has *current predicted total (P&L)* = booked to the end of the last closed month + the P&L formula for the rest of the year (same figure as the outlook, so predicted + still to win = budget).
+- Tests no longer reach the live sheets (`tests/conftest.py` blocks real network calls).

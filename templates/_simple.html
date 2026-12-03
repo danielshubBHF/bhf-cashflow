@@ -90,13 +90,15 @@
   {% set upto = 'to end of ' ~ (last.month[:3] if last else '—') %}
   <div class="bud-line">
     <div><small>Full-year budget</small><b>{{ bv.budget_year|money }}</b></div>
+    <div class="pred"><small>{{ bv.fy }} current predicted total (P&amp;L)</small><b>{{ bv.predicted|money }}</b>
+      <span class="{{ 'neg' if bv.predicted < bv.budget_year else 'pos' }}">{{ (bv.predicted - bv.budget_year)|signed }} vs budget · booked {{ upto }} {{ bv.actual_closed|money }} + {{ bv.predicted_rest|money }} still to come by the P&amp;L formulas</span></div>
     <div><small>Budget {{ upto }}</small><b>{{ bv.budget_closed|money }}</b></div>
     <div><small>Actual {{ upto }}</small><b>{{ bv.actual_closed|money }}</b>
       <span class="{{ 'neg' if bv.vs_closed < 0 else 'pos' }}">{{ bv.vs_closed|signed }} · {{ '%.0f'|format(bv.pct_closed * 100) }}% of budget {{ upto }}</span></div>
     <div><small>{{ bv.month[:3] }} so far (part month)</small><b>{{ bv.actual_current|money }}</b><span>of {{ bv.budget_current|money }} budget</span></div>
     {% if bv.scheduled_rest is not none %}
     <div><small>Rest of {{ bv.fy }} by P&amp;L formula</small><b>{{ bv.scheduled_rest|money }}</b><span>live projects, {{ bv.month[:3] }}–Jun, capped at each project's contract still to recognise · {{ bv.secured|money }} still to recognise in all</span></div>
-    <div class="gap"><small>Still to win this year</small><b class="{{ 'neg' if bv.gap > 0 }}">{{ bv.gap|money }}</b><span>budget − actual to end {{ last.month[:3] if last else '' }} − formula for the rest</span></div>
+    <div class="gap"><small>Still to win this year</small><b class="{{ 'neg' if bv.gap > 0 }}">{{ bv.gap|money }}</b><span>budget − current predicted total (P&amp;L)</span></div>
     {% if bv.pipeline_w is defined %}<div><small>Pipeline (weighted)</small><b>{{ bv.pipeline_w|money }}</b><span><a href="#pipeline">open Systems enquiries</a> → {% if bv.gap_after > 0 %}{{ bv.gap_after|money }} still to win after pipeline{% else %}budget covered, {{ (-bv.gap_after)|money }} over{% endif %}</span></div>{% endif %}
     {% else %}
     <div><small>Secured, still to recognise</small><b>{{ bv.secured|money }}</b><span>live projects' contracts not yet recognised</span></div>

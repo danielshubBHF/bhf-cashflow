@@ -62,7 +62,7 @@
       <td class="n">{{ (r.share_this * 100)|round|int }}%<small>{{ (r.share_next * 100)|round|int }}% in {{ pv.next_fy }}</small></td>
       <td class="n">{{ r.this|money }}</td><td class="n"><b>{{ r.this_w|money }}</b></td><td class="n">{{ r.next_w|money }}</td>
       <td class="c nowrap"><button form="pf-{{ r.id }}" class="btn ghost">Save</button>
-        <form method="post" action="/pipeline/{{ r.id }}" class="inline"><input type="hidden" name="name" value="{{ r.name }}"><input type="hidden" name="hide" value="1"><button class="lnk">Hide</button></form></td>
+        <form method="post" action="/pipeline/{{ r.id }}" class="inline"><input type="hidden" name="name" value="{{ r.name }}"><input type="hidden" name="hide" value="1"><button class="lnk">Hide</button></form><form method="post" action="/pipeline/{{ r.id }}/close" class="inline closeform" onsubmit="return confirm('Close ' + this.dataset.n + ' as ' + this.outcome.value + '? This updates the Enquiries Pipeline Mastersheet in Smartsheet.')" data-n="{{ r.name|e }}"><select name="outcome" aria-label="Outcome"><option>Won</option><option>Lost</option><option>Dead</option></select><button class="lnk">Close</button></form></td>
     </tr>
     {% else %}<tr><td colspan="10" class="muted">Nothing in the forecast yet. Open “Add to the forecast” below and set a start month (and value) on the enquiries you expect to win.</td></tr>
     {% endfor %}
@@ -86,7 +86,7 @@
         <td><input form="pf-{{ r.id }}" type="month" name="start" value="{{ r.start or '' }}" aria-label="Start month"></td>
         <td class="n"><input form="pf-{{ r.id }}" name="prob" value="{{ '%g'|format(r.prob * 100) }}" size="3" inputmode="decimal" aria-label="Probability %">%</td>
         <td class="c nowrap"><button form="pf-{{ r.id }}" class="btn ghost">Add</button>
-          <form method="post" action="/pipeline/{{ r.id }}" class="inline"><input type="hidden" name="name" value="{{ r.name }}"><input type="hidden" name="hide" value="1"><button class="lnk">Hide</button></form></td>
+          <form method="post" action="/pipeline/{{ r.id }}" class="inline"><input type="hidden" name="name" value="{{ r.name }}"><input type="hidden" name="hide" value="1"><button class="lnk">Hide</button></form><form method="post" action="/pipeline/{{ r.id }}/close" class="inline closeform" onsubmit="return confirm('Close ' + this.dataset.n + ' as ' + this.outcome.value + '? This updates the Enquiries Pipeline Mastersheet in Smartsheet.')" data-n="{{ r.name|e }}"><select name="outcome" aria-label="Outcome"><option>Won</option><option>Lost</option><option>Dead</option></select><button class="lnk">Close</button></form></td>
       </tr>{% endfor %}</tbody>
     </table></div>
   </details>
