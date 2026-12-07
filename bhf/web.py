@@ -473,6 +473,32 @@ def _r2(v):
     return round(float(v), 2) if isinstance(v, (int, float)) and not isinstance(v, bool) else None
 
 
+@app.get("/api/pmo-summary")
+def pmo_summary(request: Request):
+    """One row per live project for the Projects Overview tab in the NetSuite BHF hub (PMO). Same figures as the
+    Live projects table on / and each project's headline. Token only, same CEO_API_TOKEN as /api/ceo-summary."""
+    no_store = {"Cache-Control": "no-store"}
+    if not _ceo_token_ok(request):
+        return JSONResponse({"error": "unauthorized"}, status_code=401, headers={**no_store, "WWW-Authenticate": "Bearer"})
+    c = ctx(request, active="overview")
+    base = str(request.base_url).rstrip("/")
+    rows = []
+    for v in c["pf"]["views"]:
+        contract = v.get("contract") or 0
+        rows.append({
+            "code": v["code"], "name": v["name"], "pm": v["pm"], "status": v["status"] or "Live",
+            "contract": _r2(contract),
+            "invoiced_pct": _r2(v["rev"]["billed"] / contract * 100) if contract else None,   # share of contract invoiced
+            "gross_margin_pct": _r2(v["gm_pct"] * 100) if contract else None,
+            "net_margin_pct": _r2(v["nm_pct"] * 100) if contract else None,                   # after Labour / overheads
+            "cash_position": _r2(v["cash_position"]),                                         # received - paid to date
+            "needs_attention": len(v["flags"]),                                               # open flags after acknowledgements
+            "unfiled": v.get("unfiled") or 0,                                                 # NetSuite docs with no PDF filed yet
+            "url": f"{base}/p/{v['code']}",
+        })
+    return JSONResponse({"as_at": c["as_at"], "projects": rows, "app_url": base + "/"}, headers=no_store)
+
+
 @app.get("/api/ceo-summary")
 def ceo_summary(request: Request):
     """Headline figures for the CEO dashboard, computed by the same calls as the Overview page (/).
