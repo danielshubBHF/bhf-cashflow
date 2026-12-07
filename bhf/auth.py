@@ -26,8 +26,21 @@ def check(password: str) -> bool:
     return bool(pw) and hmac.compare_digest(password.encode(), pw.encode())
 
 
+def hub_token_ok(request: Request) -> bool:
+    """The NetSuite BHF Dashboards hub shows these pages to people ticked for Projects Overview. It calls with
+    Authorization: Bearer HUB_PAGES_TOKEN. Its own token, not CEO_API_TOKEN: the CEO summary token must never open
+    the pages. NetSuite checks the person, this checks NetSuite. No HUB_PAGES_TOKEN set = never accepted."""
+    want = os.getenv("HUB_PAGES_TOKEN") or ""
+    scheme, _, given = ((getattr(request, "headers", None) or {}).get("authorization") or "").partition(" ")
+    if not want or scheme.lower() != "bearer" or not given.strip():
+        return False
+    return hmac.compare_digest(given.strip().encode(), want.encode())
+
+
 def require(request: Request):
     if request.session.get("user"):
+        return None
+    if hub_token_ok(request):
         return None
     if not _password() and os.getenv("DEMO") == "1":
         return None
