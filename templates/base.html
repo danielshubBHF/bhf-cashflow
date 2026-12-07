@@ -18,7 +18,7 @@
   <div class="ttl"><h1>Project Cashflow</h1><div class="sub">Live projects · AUD ex GST · actuals from NetSuite, forecasts from Smartsheet</div></div>
   <span class="asat" title="Latest NetSuite sync stamp on the Transactions sheet">Data as at {{ as_at }}</span>
   <div class="spacer"></div>
-  <div class="meta"><a href="/refresh">Refresh</a>{% if user %}<a href="/logout">Sign out</a>{% endif %}</div>
+  <div class="meta"><a href="{{ hub_url }}" target="_blank" rel="noopener" title="All BHF dashboards in NetSuite">BHF hub ↗</a><a href="/refresh">Refresh</a>{% if user %}<a href="/logout">Sign out</a>{% endif %}</div>
 </header>
 <nav class="ptabs" aria-label="Projects">
   <a href="/"{% if active == 'overview' %} aria-current="page"{% endif %}><b>All live projects</b><span>{{ tabs|length }} project{{ '' if tabs|length == 1 else 's' }}</span></a>

@@ -67,7 +67,8 @@ def pie(values) -> str:
 
 LOGO = (ROOT / "static" / "logo-datauri.txt").read_text(encoding="utf-8").strip()      # BHF logo, inlined once
 ASSET_V = "2612g"          # bump when static/*.css or *.js change, so browsers fetch the new file
-tpl.env.globals.update(asset_v=ASSET_V, fy_start=model.fy_start, norm=model.norm, cost_types=editor.COST_TYPES, pal=PAL, pie=pie, logo=LOGO,
+HUB_URL = "https://5142660.app.netsuite.com/app/site/hosting/scriptlet.nl?script=671&deploy=1"  # NetSuite BHF Dashboards hub (customscript_bhf_hub_sl) – end home for all dashboards, Dan 07/12
+tpl.env.globals.update(asset_v=ASSET_V, hub_url=HUB_URL, fy_start=model.fy_start, norm=model.norm, cost_types=editor.COST_TYPES, pal=PAL, pie=pie, logo=LOGO,
                         today=lambda: dt.date.today().isoformat())
 app.include_router(auth.router)
 
