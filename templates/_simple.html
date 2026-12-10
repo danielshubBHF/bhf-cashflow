@@ -1,7 +1,7 @@
 {# The plain view: a cash reconciliation split at the financial year, then Incoming and Outgoing tables
    like the old Smartsheet cashflow sheets. Everything else on the page is secondary. #}
 
-{% macro fy_recon(p, docs, fy, drill_in='', drill_out='', drill_now='') -%}
+{% macro fy_recon(p, docs, fy, drill_in='', drill_out='', drill_now='', v=none) -%}
 {% set y = fy[2:]|int %}
 <section class="recon-strip" aria-label="Cash reconciliation">
   <table class="rs">
@@ -13,6 +13,10 @@
       <tr><td>{% if drill_in %}<button type="button" class="lk" data-open="{{ drill_in }}">Money in</button>{% else %}Money in{% endif %} <small>received</small></td><td>{{ p.in_before|money }}</td><td><b>{{ p.in_fy|money }}</b></td><td class="hl">{{ p.in_done|money }}</td><td>{{ p.in_tocome|money }}{% if p.in_overdue >= 0.5 %}<small class="neg">{{ p.in_overdue|money }} overdue</small>{% endif %}</td><td class="hl">{{ (p.in_done + p.in_tocome)|money }}</td></tr>
       <tr><td>{% if drill_out %}<button type="button" class="lk" data-open="{{ drill_out }}">Money out</button>{% else %}Money out{% endif %} <small>paid</small></td><td>{{ p.out_before|money }}</td><td><b>{{ p.out_fy|money }}</b></td><td class="hl">{{ p.out_done|money }}</td><td>{{ p.out_tocome|money }}{% if p.out_overdue >= 0.5 %}<small class="neg">{{ p.out_overdue|money }} overdue</small>{% endif %}</td><td class="hl">{{ (p.out_done + p.out_tocome)|money }}</td></tr>
       <tr class="net"><td>{% if drill_now %}<button type="button" class="lk" data-open="{{ drill_now }}">Net cash</button>{% else %}Net cash{% endif %}</td><td>{{ p.opening|money }}<small>opening at 1 Jul</small></td><td><b class="{{ 'neg' if p.fy_net < 0 }}">{{ p.fy_net|signed }}</b></td><td class="hl"><b>{{ p.now|money }}</b><small>position now</small></td><td>{{ (p.in_tocome - p.out_tocome)|signed }}</td><td class="hl"><b>{{ p.final|money }}</b><small>final position</small></td></tr>
+      {% if v %}
+      <tr class="mrg"><td><button type="button" class="lk" data-open="d-margin">Gross margin</button> <small>contract − expected cost</small></td><td></td><td></td><td class="hl"></td><td></td><td class="hl"><b class="{{ 'neg' if v.gm < 0 }}">{{ v.gm|money }}</b><small>{{ v.gm_pct|pct }}</small></td></tr>
+      <tr class="mrg"><td><button type="button" class="lk" data-open="d-margin">Net margin</button> <small>after labour / overheads {{ v.labour|money }}</small></td><td></td><td></td><td class="hl"></td><td></td><td class="hl"><b class="{{ 'neg' if v.nm < 0 }}">{{ v.nm|money }}</b><small>{{ v.nm_pct|pct }}</small></td></tr>
+      {% endif %}
     </tbody>
   </table>
   <div class="rs-docs"><b>{{ fy }} by document date</b> (NetSuite invoices and bills dated from 1 Jul {{ y - 1 }}):

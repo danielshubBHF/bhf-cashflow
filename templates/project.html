@@ -29,7 +29,7 @@
   <form method="post" action="/p/{{ v.code }}/labour" class="labourinline"> − <label>Labour / overheads <input name="labour" value="{{ v.labour|amt if v.labour else '' }}" inputmode="decimal" placeholder="0" aria-label="Labour and overheads in dollars"></label><button class="btn ghost" title="Save labour / overheads">Save</button>{% if v.labour_manual %}<button class="btn ghost" name="reset" value="1" title="Back to the costing figure ({{ v.labour_costing|money }})">Reset</button>{% endif %}</form>
   = <button type="button" class="lk netproj" data-open="d-margin">Net project margin <b class="{{ 'neg' if v.nm < 0 }}">{{ v.nm|money }}</b> {{ v.nm_pct|pct }}</button>
 </div>
-{{ fy_recon(p, v.fy_docs.get(v.fy_now, {'invoiced': 0, 'billed': 0}), v.fy_now, 'd-in', 'd-out', 'd-fy') }}
+{{ fy_recon(p, v.fy_docs.get(v.fy_now, {'invoiced': 0, 'billed': 0}), v.fy_now, 'd-in', 'd-out', 'd-fy', v) }}
 <div class="ctables">
   {{ incoming_table(v.ledger_lines['in'], p, v.fy_now) }}
   {{ outgoing_table(v.ledger_lines.out, p, v.fy_now) }}
